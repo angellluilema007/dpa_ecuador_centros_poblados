@@ -1,84 +1,138 @@
-# `dpa_ecuador_centros_poblados` — Librería Estándar de Centros Poblados y Comunidades de Ecuador (`17.90 MB`)
+# dpa_ecuador_centros_poblados
 
-Paquete independiente y liviano listo para **GitHub** con los **59,901 centros poblados / comunidades (`loc_p`)** del Marco Geoestadístico Nacional **INEC 2026 (`MGN26`)** (`EPSG:4326`), homologados a Provincia, Cantón y Parroquia (urbana y rural).
+Libreria publica de Python y datos geoespaciales para consultar los **59,901 centros poblados y comunidades** de Ecuador.
 
----
+Los datos corresponden a las localidades `loc_p` del Marco Geoestadistico Nacional INEC 2026 (MGN26), homologadas a la Division Político-Administrativa (DPA) de Provincia, Canton y Parroquia.
 
-## 1. Estructura del repositorio (`~17.9 MB`)
+- Formato: FlatGeobuf
+- Sistema de referencia: EPSG:4326 (WGS 84)
+- Tamaño: aproximadamente 17.90 MB
+- Version del paquete: 1.0.0
+
+## Contenido del repositorio
 
 ```text
 dpa_ecuador_centros_poblados/
 ├── data/
-│   └── centros_poblados.fgb                 # 17.90 MB (59,901 puntos, EPSG:4326)
-├── dpa_ecuador_centros_poblados/            # Librería Python (online + caché offline)
+│   └── centros_poblados.fgb
+├── dpa_ecuador_centros_poblados/
 │   ├── __init__.py
 │   └── client.py
 ├── qgis/
-│   ├── Ecuador_Centros_Poblados_Online.qlr  # Carga los 59,901 puntos en 1 clic
-│   └── cargar_centros_poblados_qgis.py      # Selector por provincia (Principales + Comunidades)
-├── manifest.json                            # Catálogo + SHA-256
-├── pyproject.toml                           # Instalable vía pip desde GitHub
-├── LICENSE                                  # Licencia MIT
-├── POLITICAS_DE_USO.md                      # Políticas de uso y atribución
-├── .gitignore
+│   ├── Ecuador_Centros_Poblados_Online.qlr
+│   └── cargar_centros_poblados_qgis.py
+├── manifest.json
+├── pyproject.toml
+├── LICENSE
+├── POLITICAS_DE_USO.md
 └── README.md
 ```
 
----
+## Instalacion
 
-## 2. Atributos incluidos (`16` campos)
-`DPA_PROVIN`, `DPA_DESPRO`, `DPA_CANTON`, `DPA_DESCAN`, `DPA_PARROQ`, `DPA_DESPAR`, `TIPO_PARR` (`URBANA`/`RURAL`), `REGION`, `LOC_COD`, `NOM_LOC`, `PRINCIPAL` (`1`/`0`), `FCODE`, `ANIO`, `FUENTE`, `LAT`, `LON`.
-
----
-
-## 3. Subir a GitHub
-
-```bash
-cd "10.- ecuador-dpa-gis/dpa_ecuador_centros_poblados"
-git init
-git add .
-git commit -m "v1.0.0: Librería estándar dpa_ecuador_centros_poblados (59,901 localidades INEC MGN26)"
-git branch -M main
-git remote add origin https://github.com/angellluilema007/dpa_ecuador_centros_poblados.git
-git push -u origin main
-```
-
----
-
-## 4. Usar en tu App de Escritorio (Python)
+Instala el paquete directamente desde GitHub:
 
 ```bash
 pip install "git+https://github.com/angellluilema007/dpa_ecuador_centros_poblados.git"
 ```
 
+Para actualizar una instalacion existente:
+
+```bash
+pip install --upgrade --force-reinstall "git+https://github.com/angellluilema007/dpa_ecuador_centros_poblados.git"
+```
+
+## Uso desde Python
+
 ```python
 from dpa_ecuador_centros_poblados import CentrosPobladosGISClient
 
-gis = CentrosPobladosGISClient(repo="angellluilema007/dpa_ecuador_centros_poblados")
+gis = CentrosPobladosGISClient(
+    repo="angellluilema007/dpa_ecuador_centros_poblados"
+)
 
-# Centros poblados de toda una provincia
 ch = gis.seleccionar_provincia("Chimborazo")
 print(ch.resumen())
+print(ch.listar_centros())
 
-# Centros poblados de una parroquia específica (ej. Cebadas)
-cebadas = gis.seleccionar_parroquia("Cebadas", provincia="Chimborazo")
-print(cebadas.listar_centros().head())
+cebadas = gis.seleccionar_parroquia(
+    "Cebadas",
+    provincia="Chimborazo",
+)
+print(cebadas.listar_centros(solo_principales=True))
 ```
 
----
+El cliente descarga el archivo desde GitHub, valida su SHA-256 y guarda una copia local en:
 
-## 5. Usar en QGIS (en línea)
+```text
+~/.cache/dpa_ecuador_centros_poblados/
+```
 
-- **Escoger 1 provincia como grupo (Principales + Comunidades):** en Consola de Python de QGIS (`Ctrl+Alt+P`), pega:
+También puede utilizarse sin descarga al instalarse junto a una copia local del repositorio:
+
+```python
+gis = CentrosPobladosGISClient(
+    local_dir=r"C:\ruta\al\repositorio"
+)
+```
+
+## Exportar a GeoPackage
+
+```python
+cebadas.guardar_gpkg("cebadas_centros_poblados.gpkg")
+```
+
+## Uso desde QGIS
+
+Abre la Consola de Python de QGIS con `Ctrl+Alt+P` y ejecuta:
+
 ```python
 import urllib.request
-exec(urllib.request.urlopen("https://raw.githubusercontent.com/angellluilema007/dpa_ecuador_centros_poblados/main/qgis/cargar_centros_poblados_qgis.py").read().decode("utf-8"))
+
+script_url = (
+    "https://raw.githubusercontent.com/"
+    "angellluilema007/dpa_ecuador_centros_poblados/"
+    "main/qgis/cargar_centros_poblados_qgis.py"
+)
+exec(urllib.request.urlopen(script_url).read().decode("utf-8"))
 ```
-- **Por URL directa (`Protocolo: HTTP(S)`):**
-  `https://raw.githubusercontent.com/angellluilema007/dpa_ecuador_centros_poblados/main/data/centros_poblados.fgb`
 
----
+También puedes cargar el dataset directamente como capa por URL HTTP(S):
 
-## 6. Licencia y Políticas de Uso
-- **Licencia:** [MIT License](./LICENSE)
-- **Políticas de uso y atribución (INEC / OSM ODbL):** [POLITICAS_DE_USO.md](./POLITICAS_DE_USO.md)
+```text
+https://raw.githubusercontent.com/angellluilema007/dpa_ecuador_centros_poblados/main/data/centros_poblados.fgb
+```
+
+## Atributos
+
+| Campo | Descripcion |
+|---|---|
+| `DPA_PROVIN` | Codigo de provincia |
+| `DPA_DESPRO` | Nombre de provincia |
+| `DPA_CANTON` | Codigo de canton |
+| `DPA_DESCAN` | Nombre de canton |
+| `DPA_PARROQ` | Codigo de parroquia |
+| `DPA_DESPAR` | Nombre de parroquia |
+| `TIPO_PARR` | Tipo de parroquia: `URBANA` o `RURAL` |
+| `REGION` | Region geografica |
+| `LOC_COD` | Codigo de la localidad |
+| `NOM_LOC` | Nombre de la localidad |
+| `PRINCIPAL` | `1` para centro principal y `0` para comunidad |
+| `FCODE` | Codigo de clasificacion |
+| `ANIO` | Año del dato |
+| `FUENTE` | Fuente del dato |
+| `LAT` | Latitud |
+| `LON` | Longitud |
+
+## Integridad
+
+El manifiesto [manifest.json](./manifest.json) contiene el tamaño, el número de entidades y el SHA-256 del archivo de datos. El paquete verifica el checksum antes de utilizar la copia descargada.
+
+## Licencia y atribucion
+
+- Licencia: [MIT](./LICENSE)
+- Politicas de uso y atribucion: [POLITICAS_DE_USO.md](./POLITICAS_DE_USO.md)
+
+Repositorio publico:
+
+https://github.com/angellluilema007/dpa_ecuador_centros_poblados
