@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dpa-ecuador-centros-poblados"
+version = "1.0.0"
+description = "Librería estándar de Centros Poblados y Comunidades de Ecuador (59,901 puntos loc_p INEC MGN26 homologados a DPA) para QGIS y aplicaciones de escritorio."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = [
+    "geopandas>=0.14",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["dpa_ecuador_centros_poblados*"]
